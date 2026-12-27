@@ -4,7 +4,9 @@
   "description": "养成型代办清单 - 手机App与电脑桌面端跨平台工程",
   "main": "electron/main.js",
   "scripts": {
-    "start": "npx serve src -p 3000",
+    "start": "node backend/server.js",
+    "guest": "npx serve src -p 3000",
+    "test": "npm --prefix backend test",
     "electron:start": "electron electron/main.js",
     "build:electron": "electron-builder --win --mac",
     "cap:sync": "cap sync",
@@ -17,10 +19,7 @@
     "@capacitor/android": "^6.0.0",
     "@capacitor/cli": "^6.0.0",
     "@capacitor/core": "^6.0.0",
-    "@capacitor/ios": "^6.0.0",
-    "cors": "^2.8.5",
-    "express": "^4.19.2",
-    "jsonwebtoken": "^9.0.2"
+    "@capacitor/ios": "^6.0.0"
   },
   "devDependencies": {
     "electron": "^29.1.5",

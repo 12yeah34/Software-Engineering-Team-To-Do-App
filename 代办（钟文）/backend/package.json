@@ -1,0 +1,18 @@
+{
+  "name": "star-sync",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node api.test.js && node ui.test.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
