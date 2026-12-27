@@ -98,6 +98,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
+<link rel="stylesheet" href="focus.css">
 </head>
 <body class="text-slate-100 antialiased min-h-screen selection:bg-indigo-500 selection:text-white">
 
@@ -190,7 +191,7 @@
         <div>
           <div class="flex items-center space-x-2.5">
             <h1 class="font-extrabold text-white text-base sm:text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-100 to-emerald-200">星之契约 · 3D潮玩灵宠养成</h1>
-            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-semibold">HD 3D GLB V4.0</span>
+            <button type="button" class="open-pomodoro shrink-0 text-xs px-3 py-1.5 rounded-full bg-emerald-300 hover:bg-emerald-200 text-slate-950 font-bold">🍅 番茄钟</button>
           </div>
           <p class="text-[11px] text-slate-400 hidden sm:block">独立精雕GLB高清3D萌宠 · 多骨骼关节联动 · 四阶神兽羽翼进化</p>
         </div>
@@ -412,6 +413,12 @@
               <span id="badge-achieve-unclaimed" class="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/40 text-rose-300 font-bold">待领取</span>
             </button>
 
+            <button class="nav-tab w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition text-slate-300 hover:bg-white/5" data-tab="tab-focus">
+              <span class="flex items-center space-x-2.5">
+                <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M9 2h6m-3 0v4m0 4v5l3 2M18 7l2-2"/></svg>
+                <span>番茄钟 · 专注时光</span>
+              </span><span id="fc-badge" class="font-mono text-emerald-200"></span>
+            </button>
             <button class="nav-tab w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition text-slate-300 hover:bg-white/5" data-tab="tab-stats">
               <span class="flex items-center space-x-2.5">
                 <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
@@ -423,16 +430,13 @@
 
         <!-- Offline & Sync Status Footer -->
         <div class="pt-3 border-t border-white/10 mt-3 text-xs text-slate-400 flex items-center justify-between">
-          <span class="flex items-center text-emerald-400 font-medium text-[11px]">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse mr-1.5"></span>
-            本地SQLite/缓存实时同步
-          </span>
-          <button id="btn-sync-data" class="text-indigo-400 hover:text-indigo-300 text-[11px] underline font-medium">立即双向同步</button>
+          <span id="sync-label" class="text-emerald-300 truncate"></span>
+          <button id="btn-sync-data" class="text-indigo-200 hover:text-white shrink-0 underline">登录 / 注册</button>
         </div>
       </aside>
 
       <!-- ================= RIGHT MAIN CONTENT CANVAS ================= -->
-      <section class="flex-1 p-5 sm:p-8 flex flex-col justify-between overflow-y-auto max-h-[900px] no-scrollbar">
+      <section class="flex-1 min-w-0 p-5 sm:p-8 flex flex-col justify-between overflow-y-auto max-h-[900px] no-scrollbar">
 
         <!-- ================= TAB 1: 待办任务与四象限 ================= -->
         <div id="tab-todos" class="tab-content space-y-6">
@@ -466,6 +470,10 @@
             </div>
           </div>
 
+          <button type="button" class="open-pomodoro w-full flex items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-emerald-400/10 border border-emerald-400/30 hover:bg-emerald-400/20">
+            <span class="text-emerald-200 font-bold text-sm">🍅 番茄钟</span>
+            <span class="text-xs text-emerald-100">选择任务和时长 →</span>
+          </button>
           <div id="view-task-list" class="space-y-3.5">
             <div id="task-list-container" class="space-y-3"></div>
             
@@ -585,11 +593,52 @@
         </div>
 
         <!-- ================= TAB 4: 成长数据统计与雷达图 ================= -->
+        <section id="tab-focus" style="scroll-margin-top:96px" class="fc tab-content hidden">
+          <div class="line"><h2>番茄钟 · 专注时光</h2><button id="fc-report">查看周报 ↗</button></div>
+          <div class="box panel">
+            <div class="modes" id="fc-modes" aria-label="计时模式">
+              <button data-mode="study">专注</button><button data-mode="short">短休息</button>
+              <button data-mode="long">长休息</button><button data-mode="demo">演示 10 秒</button>
+            </div>
+            <div class="split" style="align-items:center">
+              <div class="dial">
+                <svg viewBox="0 0 220 220" aria-hidden="true" fill="none">
+                  <circle cx="110" cy="110" r="101" stroke="#304058" stroke-width="7"/>
+                  <circle id="fc-ring" cx="110" cy="110" r="101" stroke="#5eead4" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/>
+                  <circle cx="110" cy="110" r="89" stroke="#829fc054" stroke-width="4" pathLength="120" stroke-dasharray=".45 1.55"/>
+                </svg>
+                <small class="accent" id="fc-phase">准备开始</small>
+                <div id="fc-time" role="timer">25:00</div>
+                <small id="fc-end"></small>
+              </div>
+              <div class="setup">
+                <div id="fc-options">
+                  <label for="fc-task">关联待办</label>
+                  <select id="fc-task" style="width:100%;margin-bottom:14px"></select>
+                  <label for="fc-min">专注时长 · 分钟</label>
+                  <div class="actions">
+                    <button data-min="25">25</button><button data-min="45">45</button><button data-min="60">60</button>
+                    <input type="number" id="fc-min" min="1" max="120" value="25" aria-label="自定义分钟">
+                  </div>
+                </div>
+                <h3 id="fc-name"></h3>
+                <p id="fc-tip"></p>
+                <div class="actions"><button id="fc-main" class="solid">开始专注</button><button id="fc-cancel" hidden>放弃</button></div>
+                <p id="fc-feedback" role="status" class="accent"></p>
+              </div>
+            </div>
+          </div>
+          <div class="kpis" id="fc-today"></div>
+          <div class="box" style="margin-top:16px">
+            <div class="line"><h3>最近专注</h3><small>仅记录完成的正式专注</small></div>
+            <div id="fc-history"></div>
+          </div>
+        </section>
         <div id="tab-stats" class="tab-content hidden space-y-6">
           <div class="flex items-center justify-between pb-4 border-b border-white/10">
             <div>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">养成成长数据中心</h2>
-              <p class="text-xs text-slate-400 mt-1">多维追踪四维属性雷达、周度执行效率与灵宠进化曲线</p>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">成长与专注统计</h2>
+              <p class="text-xs text-slate-400 mt-1">查看专注时间、待办完成趋势和四维属性</p>
             </div>
             <button id="btn-export-data" class="text-xs px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 font-semibold rounded-xl transition flex items-center space-x-1.5">
               <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
@@ -597,13 +646,32 @@
             </button>
           </div>
 
+          <section class="fc">
+            <div class="line"><h3>本周专注报告</h3><small id="fc-period"></small></div>
+            <div id="fc-kpis" class="kpis"></div>
+            <div class="split">
+              <div class="box"><div class="line"><h3>每日专注</h3><small>分钟</small></div><div class="bars" id="fc-bars"></div></div>
+              <div class="box"><h3>专注分布 · 累计</h3><div class="legend"><div id="fc-wheel" class="wheel"><b></b></div><div style="flex:1" id="fc-legend"></div></div></div>
+            </div>
+            <div class="box" style="margin-top:16px">
+              <div class="line"><h3>近 28 天</h3><small id="fc-range"></small></div>
+              <div class="heat" id="fc-heat"></div>
+              <div class="line"><small>从左到右，颜色越亮代表专注越久</small><small id="fc-detail"></small></div>
+              <p id="fc-insight" style="margin-top:12px;color:#cfdef0"></p>
+            </div>
+            <div class="box" style="margin-top:16px">
+              <div class="line"><h3>近 14 天完成待办</h3><small id="fc-total"></small></div>
+              <svg id="fc-trend" role="img" aria-label="每日完成待办数量" viewBox="0 0 580 112" style="width:100%;margin-top:10px"></svg>
+              <div class="line"><small id="fc-trend-start"></small><small>今天</small></div>
+            </div>
+          </section>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             <div class="glass-card rounded-2xl p-4 text-center">
               <div class="text-xs text-slate-400 mb-1">总计完成任务</div>
               <div id="stat-total-completed" class="text-2xl font-black text-white">28</div>
             </div>
             <div class="glass-card rounded-2xl p-4 text-center">
-              <div class="text-xs text-slate-400 mb-1">今日完成率</div>
+              <div class="text-xs text-slate-400 mb-1">任务完成率</div>
               <div id="stat-today-rate" class="text-2xl font-black text-emerald-400">85%</div>
             </div>
             <div class="glass-card rounded-2xl p-4 text-center">
@@ -659,7 +727,7 @@
     <form id="form-create-task" class="space-y-4">
       <div>
         <label class="block text-xs font-semibold text-slate-300 mb-1.5">任务名称 <span class="text-rose-400">*</span></label>
-        <input type="text" id="task-input-title" required placeholder="例如：完成高数两套真题 / 每日晨跑3公里" class="w-full text-xs bg-slate-900/90 text-white px-3.5 py-2.5 rounded-xl border border-white/15 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <input type="text" id="task-input-title" maxlength="100" required placeholder="例如：完成高数两套真题 / 每日晨跑3公里" class="w-full text-xs bg-slate-900/90 text-white px-3.5 py-2.5 rounded-xl border border-white/15 focus:outline-none focus:ring-2 focus:ring-indigo-500">
       </div>
 
       <div class="grid grid-cols-2 gap-3">
@@ -794,6 +862,31 @@
   </div>
 </div>
 
+<style>
+#account-panel { margin:auto; width:min(92vw,380px); background:#11182e; color:#e2e8f0; border:1px solid #394467; padding:24px; border-radius:22px; box-shadow:0 24px 96px #0008; font-size:14px }
+#account-panel::backdrop {background:#020617bb;backdrop-filter:blur(5px)}
+#account-panel input {display:block;background:#080e20;color:white;border:1px solid #384667;border-radius:10px;padding:10px;width:100%;margin:6px 0 14px}
+#account-panel button:not(#close-account) {background:#2b3454;padding:10px 18px;border-radius:10px;margin:6px 8px 0 0;font-weight:600}
+#account-panel button.primary {background:#4f46e5;color:white}
+#account-panel button:hover {filter:brightness(1.25)}
+</style>
+<dialog id="account-panel" aria-labelledby="account-heading">
+  <button id="close-account" aria-label="关闭" style="float:right;font-size:20px">×</button>
+  <h2 id="account-heading" class="text-lg font-bold text-white">账户与同步</h2>
+  <p id="account-name" class="text-emerald-300 my-3"></p>
+  <form id="account-form">
+    <label>用户名<input id="login-name" autocomplete="username" required minlength="2" maxlength="24" placeholder="2–24 位，可用汉字"></label>
+    <label>密码<input id="login-password" autocomplete="current-password" type="password" minlength="8" maxlength="128" required placeholder="至少 8 位，请用演示专用密码"></label>
+    <button class="primary" value="login">登录</button><button value="register">注册并登录</button>
+    <p class="mt-4 text-xs text-slate-400">新账户从零开始。游客进度留在本机，退出后可继续使用。</p>
+  </form>
+  <button id="sync-now" class="primary">立即同步</button><button id="sign-out">退出登录</button>
+  <p id="sync-note" role="status" class="text-xs mt-3 text-amber-200"></p>
+</dialog>
+<script src="focus-core.js"></script>
+<script src="focus.js"></script>
+<script src="rules.js"></script>
+<script src="sync.js"></script>
 <!-- Floating Toast Container -->
 <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
 
@@ -976,7 +1069,58 @@
     ]
   };
 
-  let state = loadState();
+  const client = connectStar({
+    readGuest:loadState,
+    saveGuest:data => localStorage.setItem(STORAGE_KEY,JSON.stringify(data)),
+    render: redraw, notify: showToast
+  });
+  let state = client.current();
+  let drawFocus;
+  const day = StarRules.day;
+  const escapeText = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+
+  function redraw(next) {
+    const changed = state.user.petSpecies !== next.user.petSpecies ||
+      state.user.previewStage !== next.user.previewStage || state.user.level !== next.user.level;
+    state = next;
+    drawFocus?.();
+    renderProfile();
+    renderTasks();
+    renderHabits();
+    renderAchievements();
+    updateSpeciesButtonsUI();
+    updateEvoStageButtonsUI();
+    if (changed) Pet3DEngine.buildSceneObjects();
+    if (!document.getElementById('tab-stats').classList.contains('hidden')) renderCharts();
+  }
+
+  function act(op, button) {
+    const previous = state;
+    const next = client.dispatch(op);
+    if (!next) return false;
+    const delta = next.user.gold - previous.user.gold;
+    if (delta > 0) {
+      SoundFX.success();
+      if (button) showRewardFlyer(button, '+' + delta + ' 金币');
+      Pet3DEngine.triggerCelebration();
+      if (typeof confetti === 'function') confetti({particleCount:35,spread:55});
+      if (next.user.level > previous.user.level) {
+        SoundFX.levelUp();
+        document.getElementById('levelup-title').textContent = '达成等级 Lv.' + next.user.level;
+        document.getElementById('levelup-evo-desc').textContent = '已获得 50 金币、1 张补卡券和四维属性加成';
+        modalLevelUp.classList.remove('hidden');
+      }
+      next.achievements.forEach((a,i) => {
+        if (a.unlocked && !previous.achievements[i].unlocked) showToast('解锁成就：' + a.title,'success');
+      });
+    }
+    redraw(next);
+    return true;
+  }
+  function changeTitle(item) {
+    const title = prompt('修改标题（最多 100 字）',item.title);
+    if (title && title !== item.title) act({kind:'rename',id:item.id,title,previous:item.title});
+  }
 
   function loadState() {
     try {
@@ -1500,10 +1644,7 @@
   speciesBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       const sp = btn.getAttribute('data-species');
-      state.user.petSpecies = sp;
-      saveState();
-      updateSpeciesButtonsUI();
-      Pet3DEngine.buildSceneObjects();
+      if (!act({kind:'pet',value:sp})) return;
       Pet3DEngine.triggerCelebration();
       const labelMap = { cat: '🐱 星灵喵', dog: '🐶 元气汪', tiger: '🐯 烈焰虎', bunny: '🐰 星月兔' };
       showToast(`已切换守护灵宠为：【${labelMap[sp] || sp}】！`, 'success');
@@ -1533,10 +1674,7 @@
   evoStageBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       const st = parseInt(btn.getAttribute('data-stage'));
-      state.user.previewStage = st;
-      saveState();
-      updateEvoStageButtonsUI();
-      Pet3DEngine.buildSceneObjects();
+      if (!act({kind:'stage',value:st})) return;
       Pet3DEngine.triggerCelebration();
       if (st === 0) {
         showToast('已恢复根据当前等级自动展示灵宠进化形态');
@@ -1555,6 +1693,7 @@
 
   const btnQuickEvolve = document.getElementById('btn-quick-evolve');
   btnQuickEvolve.addEventListener('click', () => {
+    if (!client.guest()) return;
     state.user.previewStage = 0;
     updateEvoStageButtonsUI();
     SoundFX.success();
@@ -1611,7 +1750,10 @@
 
       tabContents.forEach(c => c.classList.add('hidden'));
       const activeContent = document.getElementById(targetId);
-      if (activeContent) activeContent.classList.remove('hidden');
+      if (activeContent) {
+        activeContent.classList.remove('hidden');
+        activeContent.parentElement.scrollTop=0;
+      }
 
       if (targetId === 'tab-stats') {
         setTimeout(renderCharts, 100);
@@ -1627,7 +1769,7 @@
 
   btnOpenCreateTask.addEventListener('click', () => {
     formCreateTask.reset();
-    document.getElementById('task-input-due').value = '2026-10-29';
+    document.getElementById('task-input-due').value = day();
     modalTask.classList.remove('hidden');
   });
   btnCloseModalTask.addEventListener('click', () => modalTask.classList.add('hidden'));
@@ -1656,7 +1798,7 @@
     } else {
       toast.classList.add('bg-indigo-600/90');
     }
-    toast.innerHTML = `<span>${msg}</span>`;
+    toast.textContent = msg;
     container.appendChild(toast);
     requestAnimationFrame(() => {
       toast.classList.remove('translate-y-2', 'opacity-0');
@@ -1680,6 +1822,7 @@
   }
 
   function renderProfile() {
+    document.getElementById('user-name').textContent = state.user.name;
     const u = state.user;
     document.getElementById('user-level-badge').textContent = `Lv.${u.level}`;
     document.getElementById('user-gold').textContent = u.gold;
@@ -1711,7 +1854,7 @@
     const compT = state.tasks.filter(t => t.completed).length;
     const rate = totalT > 0 ? Math.round((compT / totalT) * 100) : 0;
     document.getElementById('stat-today-rate').textContent = `${rate}%`;
-    const maxHStreak = Math.max(...state.habits.map(h => h.streakDays), 0);
+    const maxHStreak = Math.max(...state.habits.map(h => h.maxStreak), 0);
     document.getElementById('stat-max-streak').textContent = `${maxHStreak}天`;
     const attrSum = u.attributes.discipline + u.attributes.focus + u.attributes.stamina + u.attributes.execution;
     document.getElementById('stat-attr-sum').textContent = attrSum;
@@ -1833,7 +1976,7 @@
             </button>
             <div class="min-w-0 flex-1">
               <div class="flex items-center flex-wrap gap-2">
-                <span class="font-bold text-sm text-white truncate">${task.title}</span>
+                <span class="font-bold text-sm text-white truncate">${escapeText(task.title)}</span>
                 ${getPriorityBadge(task.priority)}
               </div>
               <div class="flex items-center space-x-3.5 text-xs text-slate-400 mt-1.5">
@@ -1843,7 +1986,9 @@
               </div>
             </div>
           </div>
-          <button class="btn-del-task opacity-0 group-hover:opacity-100 p-2 text-slate-500 hover:text-rose-400 transition" data-id="${task.id}" title="删除任务">
+          <button class="text-xs text-emerald-300 shrink-0 mr-3" data-focus-task="${task.id}">专注</button>
+          <button class="btn-rename text-xs text-indigo-300 shrink-0" data-id="${task.id}">改名</button>
+          <button class="btn-del-task p-2 text-slate-500 hover:text-rose-400 transition" data-id="${task.id}" title="删除任务">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
           </button>
         `;
@@ -1858,7 +2003,7 @@
       item.innerHTML = `
         <div class="flex items-center space-x-2.5">
           <span class="text-emerald-400 font-bold">✓</span>
-          <span>${task.title}</span>
+          <span>${escapeText(task.title)}</span>
         </div>
         <button class="btn-del-task text-slate-600 hover:text-rose-400 p-1" data-id="${task.id}">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -1875,27 +2020,14 @@
     document.querySelectorAll('.btn-check-task').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
-        const task = state.tasks.find(t => t.id === id);
-        if (task) {
-          task.completed = true;
-          task.completeTime = '2026-10-29';
-          SoundFX.success();
-          if (typeof confetti === "function") confetti({ particleCount: 35, spread: 55, origin: { y: 0.7 } });
-          grantRewards(task.expReward, task.goldReward, task.attrBoost, btn);
-          showToast(`完成待办：【${task.title}】，3D灵宠获得成长！`, 'success');
-          renderTasks();
-        }
+        if (act({kind:'complete',id},btn)) showToast('任务已完成','success');
       });
     });
-
+    document.querySelectorAll('.btn-rename').forEach(btn => {
+      btn.onclick = () => changeTitle(state.tasks.find(t => t.id === btn.dataset.id));
+    });
     document.querySelectorAll('.btn-del-task').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-id');
-        state.tasks = state.tasks.filter(t => t.id !== id);
-        saveState();
-        renderTasks();
-        renderProfile();
-      });
+      btn.onclick = () => act({kind:'remove',id:btn.dataset.id});
     });
   }
 
@@ -1936,7 +2068,7 @@
       const card = document.createElement('div');
       card.className = 'bg-slate-900/80 p-3 rounded-xl border border-white/10 flex items-center justify-between text-xs';
       card.innerHTML = `
-        <span class="truncate font-semibold text-slate-100 pr-2">${task.title}</span>
+        <span class="truncate font-semibold text-slate-100 pr-2">${escapeText(task.title)}</span>
         <button class="btn-check-task text-xs text-emerald-300 hover:text-white font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/40 border border-emerald-400/30 transition shrink-0" data-id="${task.id}">完成</button>
       `;
       if (task.priority === 1) q1.appendChild(card);
@@ -1959,59 +2091,27 @@
     const priority = parseInt(document.getElementById('task-input-priority').value);
     const category = document.getElementById('task-input-category').value;
     const attrKey = document.getElementById('task-input-attr').value;
-    const due = document.getElementById('task-input-due').value || '2026-10-29';
-
-    if (!title) return;
-
-    if (type === 2) {
-      state.habits.push({
-        id: 'h-' + Date.now(),
-        title: title,
-        category: category,
-        streakDays: 0,
-        maxStreak: 0,
-        todayChecked: false,
-        expReward: 25,
-        goldReward: 12,
-        attrBoost: { [attrKey]: 2 },
-        history: []
-      });
-      showToast(`已创建周期习惯：【${title}】`, 'success');
-      renderHabits();
-    } else {
-      state.tasks.unshift({
-        id: 't-' + Date.now(),
-        title: title,
-        type: 1,
-        priority: priority,
-        category: category,
-        dueDate: due,
-        completed: false,
-        expReward: priority === 1 ? 35 : priority === 2 ? 30 : 20,
-        goldReward: priority === 1 ? 20 : 12,
-        attrBoost: { [attrKey]: 2 },
-        createTime: '2026-10-29'
-      });
-      showToast(`已发布冒险待办：【${title}】`, 'success');
-      renderTasks();
-    }
-
-    saveState();
-    renderProfile();
+    const due = document.getElementById('task-input-due').value || day();
+    const kind = type === 2 ? 'habit' : 'task';
+    if (!act({kind,title,priority,category,attrKey,due})) return;
+    showToast(type === 2 ? '习惯已创建' : '任务已创建','success');
     modalTask.classList.add('hidden');
   });
 
   const habitCardsContainer = document.getElementById('habit-cards-container');
   function renderHabits() {
     habitCardsContainer.innerHTML = '';
+    if (!state.habits.length) habitCardsContainer.textContent = '从「新建待办」选择周期性习惯，即可开始打卡。';
     state.habits.forEach(habit => {
       const card = document.createElement('div');
       card.className = 'glass-card rounded-2xl p-4 flex flex-col justify-between space-y-4';
       card.innerHTML = `
         <div class="flex items-start justify-between">
           <div>
-            <h4 class="font-bold text-sm text-white">${habit.title}</h4>
-            <div class="text-xs text-slate-400 mt-1">连签加成生效中 · 历史最高 ${habit.maxStreak}天</div>
+            <h4 class="font-bold text-sm text-white">${escapeText(habit.title)}</h4>
+            <button class="rename text-xs text-indigo-300 mr-3">改名</button>
+            <button class="remove text-xs text-rose-300">删除</button>
+            <div class="text-xs text-slate-400 mt-1">每日打卡 · 历史最高 ${habit.maxStreak}天</div>
           </div>
           <span class="text-xs px-2.5 py-1 rounded-full font-extrabold ${habit.streakDays >= 5 ? 'bg-amber-500/20 border border-amber-400/30 text-amber-300' : 'bg-slate-800 text-slate-300'}">
             🔥 ${habit.streakDays} 天连续
@@ -2020,59 +2120,35 @@
 
         <div class="flex items-center justify-between pt-3 border-t border-white/10">
           <div class="text-xs text-slate-300">
-            打卡奖励: <span class="text-amber-300 font-bold">+${habit.expReward} EXP</span> · <span class="text-emerald-300 font-bold">+${habit.goldReward}G</span>
+            基础奖励： <span class="text-amber-300 font-bold">+${habit.expReward} EXP</span> · <span class="text-emerald-300 font-bold">+${habit.goldReward}G</span>
           </div>
           <button class="btn-checkin-habit text-xs font-extrabold px-4 py-2 rounded-xl transition ${habit.todayChecked ? 'bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 cursor-default' : 'bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-md shadow-emerald-500/20'}" data-id="${habit.id}">
             ${habit.todayChecked ? '今日已打卡 ✓' : '立即打卡'}
           </button>
         </div>
       `;
+      card.querySelector('.rename').onclick = () => changeTitle(habit);
+      card.querySelector('.remove').onclick = () => {
+        if (confirm('删除该习惯及其打卡历史？')) act({kind:'remove',id:habit.id});
+      };
+      const btn = card.querySelector('.btn-checkin-habit');
+      btn.disabled = habit.todayChecked;
+      btn.onclick = () => {
+        if (act({kind:'check',id:habit.id},btn)) showToast('打卡成功','success');
+      };
       habitCardsContainer.appendChild(card);
     });
-
-    document.querySelectorAll('.btn-checkin-habit').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-id');
-        const habit = state.habits.find(h => h.id === id);
-        if (habit && !habit.todayChecked) {
-          habit.todayChecked = true;
-          habit.streakDays += 1;
-          if (habit.streakDays > habit.maxStreak) habit.maxStreak = habit.streakDays;
-          habit.history.push('2026-10-29');
-
-          SoundFX.checkin();
-          if (typeof confetti === "function") confetti({ particleCount: 40, spread: 60 });
-          grantRewards(habit.expReward, habit.goldReward, habit.attrBoost, btn);
-          showToast(`习惯【${habit.title}】打卡成功！连续 ${habit.streakDays} 天！`, 'success');
-          renderHabits();
-          renderCalendar();
-        }
-      });
-    });
-
     renderCalendar();
   }
 
   const btnRetryCheckin = document.getElementById('btn-retry-checkin');
-  btnRetryCheckin.addEventListener('click', () => {
-    if (state.user.retryTickets <= 0) {
-      showToast('本月补卡次数已用完，升级可获赠额外补卡券！', 'warning');
-      return;
-    }
-    state.user.retryTickets -= 1;
-    const target = state.habits[0];
-    if (target) {
-      target.streakDays += 1;
-      target.history.push('2026-10-28');
-    }
-    SoundFX.coin();
-    grantRewards(15, 8, {}, btnRetryCheckin);
-    showToast('补卡成功！已修复连续打卡天数，消耗1张补卡券。', 'success');
-    saveState();
-    renderProfile();
-    renderHabits();
-    renderCalendar();
-  });
+  btnRetryCheckin.onclick = () => {
+    const choices = state.habits.filter(h => !h.history.includes(day(-1)) && !(h.createTime > day(-1)));
+    if (!choices.length) return showToast('昨日没有可补签的习惯');
+    const chosen = choices.length === 1 ? choices[0] : choices[Number(prompt('请输入补签序号：' +
+      choices.map((h,i) => (i+1) + '. ' + h.title).join(' / '))) - 1];
+    if (chosen && act({kind:'retry',id:chosen.id},btnRetryCheckin)) showToast('昨日补签成功','success');
+  };
 
   function renderCalendar() {
     const container = document.getElementById('calendar-days-container');
@@ -2080,18 +2156,26 @@
     const checkedDates = new Set();
     state.habits.forEach(h => h.history.forEach(d => checkedDates.add(d)));
 
-    for (let day = 1; day <= 31; day++) {
-      const dayStr = `2026-10-${day.toString().padStart(2, '0')}`;
+    const now = new Date();
+    const month = StarRules.day().slice(0,7);
+    document.getElementById('current-month-label').textContent = month;
+    const offset = (new Date(now.getFullYear(),now.getMonth(),1).getDay()+6)%7;
+    for (let i=0;i<offset;i++) container.appendChild(document.createElement('div'));
+    const last = new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+    for (let day = 1; day <= last; day++) {
+      const dayStr = month + '-' + String(day).padStart(2,'0');
       const isChecked = checkedDates.has(dayStr);
-      const isToday = (day === 29);
+      const isToday = day === now.getDate();
       const cell = document.createElement('div');
       cell.className = 'py-2.5 rounded-xl font-bold text-xs transition flex flex-col items-center justify-center ';
 
-      if (isChecked) {
+      if (state.habits.some(h => h.retries?.includes(dayStr))) {
+        cell.className += 'bg-amber-400 text-slate-900';
+      } else if (isChecked) {
         cell.className += 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/20';
       } else if (isToday) {
         cell.className += 'ring-2 ring-indigo-400 bg-indigo-500/20 text-indigo-200';
-      } else if (day < 29) {
+      } else if (day < now.getDate()) {
         cell.className += 'bg-slate-800/70 text-slate-500';
       } else {
         cell.className += 'bg-slate-900/40 text-slate-600';
@@ -2143,15 +2227,7 @@
     document.querySelectorAll('.btn-claim-ach').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
-        const ach = state.achievements.find(a => a.id === id);
-        if (ach && ach.unlocked && !ach.claimed) {
-          ach.claimed = true;
-          SoundFX.coin();
-          if (typeof confetti === "function") confetti({ particleCount: 55, spread: 70 });
-          grantRewards(ach.expReward, ach.goldReward, {}, btn);
-          showToast(`已领取成就【${ach.title}】的星辉礼包！`, 'success');
-          renderAchievements();
-        }
+        if (act({kind:'claim',id},btn)) showToast('奖励已领取','success');
       });
     });
   }
@@ -2201,6 +2277,7 @@
       }
     });
 
+    const week = Array.from({length:7},(_,i) => day(i-(new Date().getDay()+6)%7));
     weeklyChartInstance = new Chart(weeklyCtx, {
       type: 'bar',
       data: {
@@ -2208,13 +2285,13 @@
         datasets: [
           {
             label: '完成待办数',
-            data: [4, 6, 5, 7, 5, 6, 8],
+            data: week.map(d => state.tasks.filter(t => t.completeTime === d).length),
             backgroundColor: '#6366f1',
             borderRadius: 6
           },
           {
             label: '习惯打卡数',
-            data: [2, 2, 2, 2, 2, 2, 2],
+            data: week.map(d => state.habits.filter(h => h.history.includes(d)).length),
             backgroundColor: '#10b981',
             borderRadius: 6
           }
@@ -2248,10 +2325,6 @@
     showToast('已导出完整3D灵宠与待办数据备份 JSON');
   });
 
-  document.getElementById('btn-sync-data').addEventListener('click', () => {
-    showToast('云端双向增量同步完成：3D灵宠与任务状态已最新！', 'success');
-  });
-
   const bootApp = () => {
     updateSpeciesButtonsUI();
     updateEvoStageButtonsUI();
@@ -2259,6 +2332,15 @@
     renderTasks();
     renderHabits();
     renderAchievements();
+    client.mount();
+    drawFocus = mountFocus(client,showToast);
+    const openPomodoro = () => {
+      document.querySelector('[data-tab="tab-focus"]').click();
+      document.getElementById('tab-focus').scrollIntoView?.({block:'start'});
+    };
+    document.querySelectorAll('.open-pomodoro').forEach(button => button.onclick = openPomodoro);
+    window.addEventListener('hashchange', () => { if (location.hash === '#focus') openPomodoro(); });
+    if (state.focus?.timer || location.hash === '#focus') openPomodoro();
     Pet3DEngine.init();
   };
   if (document.readyState === 'loading') {
